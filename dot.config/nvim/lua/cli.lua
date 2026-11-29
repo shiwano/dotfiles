@@ -162,7 +162,7 @@ function M.format()
     end
 
     local argc = vim.fn.argc()
-    local disabled_fts = vim.split(vim.env.NVIM_DISABLE_FORMAT_FT or "", ",", { trimempty = true })
+    local format_policy = require("format_policy")
 
     for i = 1, argc do
       vim.cmd("argument " .. i)
@@ -171,7 +171,7 @@ function M.format()
         vim.cmd("filetype detect")
       end
 
-      if not vim.tbl_contains(disabled_fts, vim.bo.filetype) then
+      if not format_policy.is_disabled(0) then
         conform.format({
           async = false,
           timeout_ms = 10000,
