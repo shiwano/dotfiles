@@ -573,7 +573,7 @@ if [ -d $BREW_PREFIX/Caskroom/google-cloud-sdk ]; then
 	. "$BREW_PREFIX/Caskroom/google-cloud-sdk/latest/google-cloud-sdk/completion.zsh.inc"
 fi
 
-if [ -f $HOME/.zshrc.local ]; then
+if [ -r $HOME/.zshrc.local ]; then
 	. $HOME/.zshrc.local
 fi
 

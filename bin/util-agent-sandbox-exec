@@ -26,6 +26,10 @@ Environment:
                            exempt from redaction (e.g. "HF_TOKEN,MY_*_TOKEN")
   SANDBOX_WRITE_ALLOWLIST  Comma-separated list of additional paths to allow
                            writing (e.g. "\$HOME/.config/my-agent,/opt/cache")
+  SANDBOX_GLOBAL_ENV_ALLOWLIST
+                           Same as SANDBOX_ENV_ALLOWLIST; merged with it
+  SANDBOX_GLOBAL_WRITE_ALLOWLIST
+                           Same as SANDBOX_WRITE_ALLOWLIST; merged with it
 
 Examples:
   util-agent-sandbox-exec -- my-agent
@@ -92,12 +96,16 @@ build_common_allow_write() {
 	# via direnv's .envrc. Comma-separated so paths may contain spaces:
 	#
 	#   export SANDBOX_WRITE_ALLOWLIST="$HOME/.config/my-agent,/opt/cache"
-	if [[ -n "${SANDBOX_WRITE_ALLOWLIST:-}" ]]; then
-		local path
-		while IFS= read -r path; do
-			[ -n "$path" ] && args+=(--allow-write "$path")
-		done <<<"${SANDBOX_WRITE_ALLOWLIST//,/$'\n'}"
-	fi
+	#
+	# SANDBOX_GLOBAL_WRITE_ALLOWLIST is merged in for user-wide paths, so a
+	# project .envrc can set SANDBOX_WRITE_ALLOWLIST without dropping them.
+	local write_allowlist
+	write_allowlist="${SANDBOX_GLOBAL_WRITE_ALLOWLIST:-}"
+	write_allowlist+=",${SANDBOX_WRITE_ALLOWLIST:-}"
+	local path
+	while IFS= read -r path; do
+		[ -n "$path" ] && args+=(--allow-write "$path")
+	done <<<"${write_allowlist//,/$'\n'}"
 
 	printf '%s\n' "${args[@]}"
 }
@@ -116,6 +124,7 @@ build_common_deny_read() {
 		--deny-read "$HOME/.vault-token"
 		--deny-read "$HOME/.bash_history"
 		--deny-read "$HOME/.zsh_history"
+		--deny-read "$HOME/.zshrc.local"
 		--deny-read "$HOME/.mysql_history"
 		--deny-read "$HOME/.psql_history"
 		--deny-read "$HOME/.sqlite_history"
@@ -218,6 +227,8 @@ redact_env() {
 	# this is set per-project via direnv's .envrc:
 	#
 	#   export SANDBOX_ENV_ALLOWLIST="HF_TOKEN,MY_*_TOKEN"
+	#
+	# SANDBOX_GLOBAL_ENV_ALLOWLIST is merged in for user-wide names.
 	local redact_patterns=(
 		'TOKEN'
 		'SECRET'
@@ -240,12 +251,13 @@ redact_env() {
 		'*_DATABASE_URL'
 	)
 	local redact_allowlist=()
-	if [[ -n "${SANDBOX_ENV_ALLOWLIST:-}" ]]; then
-		local entry
-		while IFS= read -r entry; do
-			[ -n "$entry" ] && redact_allowlist+=("$entry")
-		done <<<"${SANDBOX_ENV_ALLOWLIST//,/$'\n'}"
-	fi
+	local env_allowlist
+	env_allowlist="${SANDBOX_GLOBAL_ENV_ALLOWLIST:-}"
+	env_allowlist+=",${SANDBOX_ENV_ALLOWLIST:-}"
+	local entry
+	while IFS= read -r entry; do
+		[ -n "$entry" ] && redact_allowlist+=("$entry")
+	done <<<"${env_allowlist//,/$'\n'}"
 
 	local pattern
 	while IFS='=' read -r name _; do
