@@ -91,7 +91,6 @@
       "Bash(dd *)",
       "Bash(mkfs *)",
       "Bash(chown -R *)",
-      "Bash(mv /* *)",
       "Bash(> /dev/sda *)",
       "Bash(source *)",
       "Bash(git branch -D *)",
