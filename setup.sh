@@ -23,6 +23,29 @@ echo_link() {
 	echo "${action}" "${src/$HOME/~}" '->' "${dest/$HOME/~}"
 }
 
+setup_claude_skills() {
+	local dotfiles_dir=$1
+	local claude_skills_dir="${dotfiles_dir}/dot.config/claude/skills"
+	local src dest
+
+	for src in "${dotfiles_dir}/dot.agents/skills"/*; do
+		[[ -f "${src}/SKILL.md" ]] || continue
+
+		dest="${claude_skills_dir}/${src##*/}"
+		if [[ -L "${dest}" && "$(readlink "${dest}")" == "${src}" ]]; then
+			continue
+		fi
+		if [[ -e "${dest}" || -L "${dest}" ]]; then
+			echo "Skipping existing skill: ${dest}" >&2
+			continue
+		fi
+		mkdir -p "${claude_skills_dir}"
+		echo_link "${src}" "${dest}"
+		ln -s "${src}" "${claude_skills_dir}"
+	done
+	return 0
+}
+
 setup_zenhan() (
 	local install_dir="${HOME}/.local/bin"
 	local exe_path="${install_dir}/zenhan.exe"
@@ -70,6 +93,9 @@ main() {
 			ln -sf "${src}" "${destdir}"
 		done
 	done
+
+	topic 'Setup Claude skills'
+	setup_claude_skills "${dotfiles_dir}"
 
 	topic 'Setup dotfiles'
 
