@@ -207,14 +207,6 @@
   "outputStyle": "custom",
   "alwaysThinkingEnabled": true,
   "effortLevel": "high",
-  "modelSettings": {
-    "claude-fable-5-2": {
-      "autoCompactWindow": 400000
-    },
-    "claude-opus-5-5": {
-      "autoCompactWindow": 400000
-    }
-  },
   "agentPushNotifEnabled": true,
   "skipAutoPermissionPrompt": true
 }
