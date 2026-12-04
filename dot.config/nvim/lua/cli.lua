@@ -22,6 +22,36 @@ local function run_lint(lint, argc)
   return true
 end
 
+local server_status = {}
+
+local function track_server_status()
+  local method = "experimental/serverStatus"
+  local default_handler = vim.lsp.handlers[method]
+  vim.lsp.handlers[method] = function(err, params, ctx, config)
+    server_status[ctx.client_id] = {
+      quiescent = params and params.quiescent == true,
+      time = vim.uv.now(),
+    }
+    if default_handler then
+      return default_handler(err, params, ctx, config)
+    end
+  end
+end
+
+-- Returns nil while a client reporting serverStatus is busy,
+-- otherwise the time the last such client became quiescent (0 if none).
+local function quiescent_time()
+  local latest = 0
+  for _, client in ipairs(vim.lsp.get_clients({ name = "rust_analyzer" })) do
+    local status = server_status[client.id]
+    if not status or not status.quiescent then
+      return nil
+    end
+    latest = math.max(latest, status.time)
+  end
+  return latest
+end
+
 local function wait_for_lsp()
   local active_progress = 0
   local had_progress = false
@@ -65,6 +95,10 @@ local function wait_for_lsp()
 
   -- Wait for LSP analysis to complete (60s timeout)
   vim.wait(60000, function()
+    local quiescent_at = quiescent_time()
+    if not quiescent_at then
+      return false
+    end
     -- If progress events were received but not yet complete, keep waiting
     if had_progress and active_progress > 0 then
       return false
@@ -75,7 +109,7 @@ local function wait_for_lsp()
     end
     -- Wait for diagnostics to stabilize (2s after last change)
     if last_diag_change > 0 then
-      return (vim.uv.now() - last_diag_change) >= 2000
+      return (vim.uv.now() - math.max(last_diag_change, quiescent_at)) >= 2000
     end
     -- Progress completed but no diagnostics yet, wait up to 5s
     if progress_done_time > 0 then
@@ -134,6 +168,8 @@ function M.lint(ignore_patterns)
       vim.cmd("cq1")
       return
     end
+
+    track_server_status()
 
     local argc = vim.fn.argc()
 

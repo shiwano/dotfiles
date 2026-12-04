@@ -1152,6 +1152,9 @@ local pluginSpec = {
       vim.lsp.config(
         ls.rust,
         lsp_config({
+          capabilities = vim.tbl_deep_extend("force", caps, {
+            experimental = { serverStatusNotification = true },
+          }),
           settings = {
             ["rust-analyzer"] = {
               check = { command = "clippy" },
