@@ -1690,6 +1690,7 @@ vim.opt.whichwrap:append("b,s,h,l,<,>,[,]") -- Allow moving cursor from start an
 vim.opt.magic = true -- Enable regular expressions.
 vim.opt.foldenable = false -- No folding.
 vim.opt.modeline = false -- No modeline.
+vim.opt.exrc = true -- Load .nvim.lua in the current directory (trust-checked).
 vim.opt.undofile = true -- Save undo history to a file.
 vim.opt.undodir = paths.home .. "/.config/nvim/undo" -- Undo history directory.
 if not vim.list_contains(vim.v.argv, "--headless") then

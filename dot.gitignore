@@ -3,10 +3,11 @@
 flutter_jank_metrics_*.json
 .ipynb_checkpoints/
 
-_ignored/
 .claude/settings.local.json
 .claude/skills/shiwano-*
 .codex/skills/shiwano-*
 .agents/skills/shiwano-*
+
+.nvim.lua
 
 .shiwano/
