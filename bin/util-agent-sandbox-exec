@@ -48,6 +48,7 @@ build_common_allow_write() {
 		--allow-write "$HOME/.cargo"
 		--allow-write "$HOME/.rustup"
 		--allow-write "$HOME/.gem"
+		--allow-write "$HOME/.dotnet"
 		--allow-write "$HOME/.bundle"
 		--allow-write "$HOME/.local"
 		--allow-write "$HOME/.cache"
