@@ -49,6 +49,7 @@ build_common_allow_write() {
 		--allow-write "$HOME/.rustup"
 		--allow-write "$HOME/.gem"
 		--allow-write "$HOME/.dotnet"
+		--allow-write "$HOME/.nuget"
 		--allow-write "$HOME/.bundle"
 		--allow-write "$HOME/.local"
 		--allow-write "$HOME/.cache"
