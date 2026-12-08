@@ -1,8 +1,8 @@
 .DS_Store
 .~lock.*
-flutter_jank_metrics_*.json
-.ipynb_checkpoints/
 
+CLAUDE.local.md
+AGENTS.override.md
 .claude/settings.local.json
 .claude/skills/shiwano-*
 .codex/skills/shiwano-*
