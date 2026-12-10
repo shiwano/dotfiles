@@ -46,6 +46,17 @@ setup_claude_skills() {
 	return 0
 }
 
+setup_containers() {
+	local dotfiles_dir=$1
+	local src="${dotfiles_dir}/dot.config/containers/policy.json"
+	local dest_dir="${HOME}/.config/containers"
+
+	mkdir -p "${dest_dir}"
+	echo_link "${src}" "${dest_dir}/policy.json"
+	ln -sfn "${src}" "${dest_dir}/policy.json"
+	return 0
+}
+
 setup_zenhan() (
 	local install_dir="${HOME}/.local/bin"
 	local exe_path="${install_dir}/zenhan.exe"
@@ -88,7 +99,7 @@ main() {
 		destdir="$HOME/$(basename "${dotdir}" | sed -e 's/^dot\./\./')"
 		ensure_dir "${destdir}"
 
-		find "${dotdir}" -maxdepth 1 -mindepth 1 | grep -v '.DS_Store' | while IFS= read -r src; do
+		find "${dotdir}" -maxdepth 1 -mindepth 1 | grep -v -e '.DS_Store' -e '/dot\.config/containers$' | while IFS= read -r src; do
 			echo_link "${src}" "${destdir}"
 			ln -sf "${src}" "${destdir}"
 		done
@@ -96,6 +107,9 @@ main() {
 
 	topic 'Setup Claude skills'
 	setup_claude_skills "${dotfiles_dir}"
+
+	topic 'Setup containers'
+	setup_containers "${dotfiles_dir}"
 
 	topic 'Setup dotfiles'
 
