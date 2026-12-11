@@ -32,6 +32,7 @@ kubesec = 'latest'
 kustomize = 'latest'
 neovim = 'latest'
 ripgrep = 'latest'
+ruff = 'latest'
 shellcheck = 'latest'
 shfmt = 'latest'
 stern = 'latest'
@@ -72,7 +73,6 @@ ffmpeg = "latest"
 'aqua:suzuki-shunsuke/pinact' = 'latest'
 'aqua:goreleaser/goreleaser' = 'latest'
 
-'pipx:isort' = 'latest'
 'pipx:jupyterlab' = 'latest'
 'pipx:huggingface_hub' = 'latest'
 
